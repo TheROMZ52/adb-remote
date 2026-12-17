@@ -1,6 +1,6 @@
 # Builds the iOS IPA and the Android APK.
 #   - Every push to main and every pull request: build both (artifacts on the run's page).
-#   - A tag like v1.2 or v1.2.3: build both with that version and publish a GitHub Release.
+#   - A tag like v1.2 or v1.2.3: build Android and publish a GitHub Release (iOS is independent).
 #
 # Android releases are signed with the project's key when these repository secrets exist:
 #   ADBREMOTE_KEYSTORE_BASE64   base64 of the .jks file
@@ -163,7 +163,7 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [version, ios, android]
+    needs: [version, android]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v5
@@ -175,7 +175,6 @@ jobs:
           name: ADB Remote ${{ needs.version.outputs.version }}
           generate_release_notes: true
           files: |
-            dist/AdbRemote-*.ipa
             dist/AdbRemote-android-*.apk
           body: |
             **Android**: download `AdbRemote-android-${{ needs.version.outputs.version }}.apk` and open it on your phone (allow installing from your browser or file manager). Android 10 or newer.
