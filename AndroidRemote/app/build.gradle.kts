@@ -14,7 +14,7 @@ android {
         targetSdk = 36
         versionCode = 1100
         versionName = "0.11"
-        ndk { abiFilters += listOf("arm64-v8a") }
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     // Release builds are signed with the project's key when it is provided (the release
