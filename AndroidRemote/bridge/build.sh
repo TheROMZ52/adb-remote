@@ -17,7 +17,7 @@ BIN=$(ls -d "$ANDROID_NDK_HOME"/toolchains/llvm/prebuilt/*/bin | head -n 1)
 # ABI : Swift architecture : Swift target triple : NDK libc++ directory
 for target in \
     arm64-v8a:aarch64:aarch64-unknown-linux-android28:aarch64-linux-android \
-    armeabi-v7a:armv7:armv7-unknown-linux-androideabi28:arm-linux-androideabi; do
+    armeabi-v7a:armv7:armv7-unknown-linux-android28:arm-linux-androideabi; do
     abi=${target%%:*}
     rest=${target#*:}
     arch=${rest%%:*}
