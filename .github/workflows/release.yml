@@ -1,6 +1,6 @@
 # Builds the iOS IPA and the Android APK.
 #   - Every push to main and every pull request: build both (artifacts on the run's page).
-#   - A tag like v1.2 or v1.2.3: build both with that version and publish a GitHub Release.
+#   - A tag like v1.2 or v1.2.3: build Android only and publish a GitHub Release.
 #
 # Android releases are signed with the project's key when these repository secrets exist:
 #   ADBREMOTE_KEYSTORE_BASE64   base64 of the .jks file
@@ -40,8 +40,8 @@ jobs:
   ios:
     needs: version
     # "[skip ios]" in a commit message builds only Android (quicker while working on it).
-    # Release tags always build both.
-    if: ${{ startsWith(github.ref, 'refs/tags/') || !contains(github.event.head_commit.message, '[skip ios]') }}
+    # Skip iOS for release tags; Android APK publishing must not wait for a macOS runner.
+    if: ${{ !startsWith(github.ref, 'refs/tags/') && !contains(github.event.head_commit.message, '[skip ios]') }}
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v5
@@ -163,7 +163,7 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [version, ios, android]
+    needs: [version, android]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v5
@@ -175,11 +175,8 @@ jobs:
           name: ADB Remote ${{ needs.version.outputs.version }}
           generate_release_notes: true
           files: |
-            dist/AdbRemote-*.ipa
             dist/AdbRemote-android-*.apk
           body: |
             **Android**: download `AdbRemote-android-${{ needs.version.outputs.version }}.apk` and open it on your phone (allow installing from your browser or file manager). Android 10 or newer.
-
-            **iPhone**: `AdbRemote-${{ needs.version.outputs.version }}.ipa` is unsigned; install it with AltStore, SideStore, LiveContainer or your own signing. iOS 17 or newer.
 
             The TV app is installed on the TV automatically by either phone app.
